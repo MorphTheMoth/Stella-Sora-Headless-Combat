@@ -36,12 +36,12 @@ python3 tools/audit_log.py "outputs/saved logs/<file>.txt" --section record,embl
 
 - `--save` also writes `outputs/audit.txt`.
 - Exit code `2` indicates a `FAIL` finding; investigate or explain every `FAIL`/`WARN`.
-- To inspect damage breakdowns, timelines, and marginal effect/emblem impact visually, run `./view_logs.sh` (launches `Stella-Sora-Combat-Logger`'s Log Viewer pointed at `outputs/`).
+- To inspect damage breakdowns, timelines, and marginal effect/emblem impact visually, run `./view_logs.sh` (or `view_logs.bat` on Windows), which launches `Stella-Sora-Combat-Logger`'s Log Viewer pointed at `outputs/`.
 
 ## 3. Local Web UI
 
 ```bash
-./ui.sh
+./ui.sh       # Windows: ui.bat
 # Equivalent to: dotnet run --project src/Cli -c Release -- --ui [--port 38500] [--no-open]
 ```
 

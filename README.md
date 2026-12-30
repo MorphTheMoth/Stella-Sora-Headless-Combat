@@ -4,29 +4,28 @@ A headless `.NET 10` combat simulator for Stella Sora. It loads and executes the
 
 ## Quick Start
 
-1. Run the CLI once (or create `config.json` at the repo root) and set `gameDir` to your Stella Sora install directory, the folder with StellaSora.exe in it (and optionally `logViewerExe` for `./view_logs.sh`):
+1. Run the CLI once (or create `config.json` at the repo root) and set `gameDir` to your Stella Sora install directory, the folder with `StellaSora.exe` in it (and optionally `logViewerExe` for `view_logs.bat`):
 
 ```json
 {
-  "gameDir": "/path/to/Stella Sora",
-  "logViewerExe": "/path/to/log_viewer"
+  "gameDir": "C:\\Games\\Stella Sora",
+  "logViewerExe": "C:\\Tools\\Log Viewer\\log_viewer.exe"
 }
 ```
 
 2. Launch the local web UI or run a simulation via the CLI:
 
-```bash
-# Start the local web UI
-./ui.sh
+```bat
+:: Start the local web UI (Linux/macOS: ./ui.sh)
+ui.bat
 
-# Quick team run
-dotnet run --project src/Cli -c Release -- \
-  --team 127,125,107 \
-  --out "outputs/saved logs/demo.txt"
+:: Quick team run
+dotnet run --project src/Cli -c Release -- --team 127,125,107 --out "outputs\saved logs\demo.txt"
 ```
 
 3. Inspect output logs in the [Log Viewer](https://github.com/MorphTheMoth/Stella-Sora-Combat-Logger/releases):
 
-```bash
-./view_logs.sh
+```bat
+:: Linux/macOS: ./view_logs.sh
+view_logs.bat
 ```
