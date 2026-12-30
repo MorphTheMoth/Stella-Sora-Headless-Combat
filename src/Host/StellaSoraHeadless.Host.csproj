@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>StellaSoraHeadless.Host</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Shims\UnityEngine.CoreModule\UnityEngine.CoreModule.csproj" />
+    <ProjectReference Include="..\Shims\UnityEngine.PhysicsModule\UnityEngine.PhysicsModule.csproj" />
+    <ProjectReference Include="..\Shims\UnityEngine.AnimationModule\UnityEngine.AnimationModule.csproj" />
+    <ProjectReference Include="..\Shims\UnityEngine.JSONSerializeModule\UnityEngine.JSONSerializeModule.csproj" />
+    <ProjectReference Include="..\Shims\TrueSync\TrueSync.csproj" />
+    <ProjectReference Include="..\Shims\GameFramework\GameFramework.csproj" />
+    <ProjectReference Include="..\Shims\AstarPathfindingProject\AstarPathfindingProject.csproj" />
+    <ProjectReference Include="..\Shims\Game\Game.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="dnlib" Version="4.5.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
+    <PackageReference Include="System.IO.Hashing" Version="9.0.0" />
+    <PackageReference Include="AssetsTools.NET" Version="3.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="LitJson" Version="0.19.0" />
+  </ItemGroup>
+</Project>

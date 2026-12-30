@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stella Sora Headless</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">Stella Sora Headless</div>
+                <nav class="tabs" role="tablist" aria-label="Views">
+                    <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="simulate">Simulate</button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="schematic">Schematic</button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="history">History</button>
+                </nav>
+                <a class="topbar-link" id="hubExternalLink" href="https://hub.morphina.moe" target="_blank" rel="noopener">MogHub</a>
+            </div>
+        </header>
+
+        <main class="main-col">
+            <section id="view-simulate" class="view active" role="tabpanel">
+                <div class="section-head">
+                    <h1>Nebula Command</h1>
+                    <div class="head-actions">
+                        <button type="button" class="btn-subtle" id="loadSampleBtn">Load sample</button>
+                        <button type="button" class="btn-subtle btn-danger" id="clearCmdBtn">Clear</button>
+                    </div>
+                </div>
+
+                <textarea id="nebulaInput" class="cmd-input" rows="6" spellcheck="false" autocomplete="off" placeholder="Paste build / disc / emblem / c commands from Nebula Record Builder"></textarea>
+
+                <div class="parse-line" id="parseLine">Waiting for command.</div>
+
+                <div class="options-grid">
+                    <label class="field">
+                        <span>Duration (s)</span>
+                        <input type="number" id="timeLimitInput" min="5" max="600" value="180">
+                    </label>
+                    <label class="field">
+                        <span>Toughness %</span>
+                        <input type="number" id="toughnessInput" min="0" max="500" value="0">
+                    </label>
+                    <label class="field">
+                        <span>Seed</span>
+                        <input type="number" id="seedInput" value="42">
+                    </label>
+                    <label class="field">
+                        <span>Ult Timeline</span>
+                        <select id="ultTimelineInput" class="control-select">
+                            <option value="none" selected>Short (_NoTL)</option>
+                            <option value="full">Full (_TL)</option>
+                            <option value="once">1x/day (dayOnce)</option>
+                            <option value="three">3x/day (dayThree)</option>
+                        </select>
+                    </label>
+                    <label class="field field-wide">
+                        <span>Title</span>
+                        <input type="text" id="titleInput" maxlength="120" placeholder="Optional MogHub title">
+                    </label>
+                    <label class="field">
+                        <span>Author</span>
+                        <input type="text" id="authorInput" maxlength="40" value="StellaSoraHeadless">
+                    </label>
+                </div>
+
+                <div class="checks-row">
+                    <label class="check-item">
+                        <input type="checkbox" id="recordSchematicCheck" checked>
+                        <span>Record schematic replay</span>
+                    </label>
+                </div>
+
+                <div class="action-bar">
+                    <button type="button" class="btn-primary" id="runBtn">Run Simulation</button>
+                    <span class="status-text" id="runStatus"></span>
+                </div>
+
+                <div id="resultPanel" class="result-panel hidden">
+                    <div class="result-head">
+                        <div class="result-title-group">
+                            <h2 id="resultHeading">Result</h2>
+                            <span class="tag tag-err hidden" id="resultErrTag">Failed</span>
+                            <span class="tag tag-warn hidden" id="resultWarnTag"></span>
+                        </div>
+                        <div class="result-head-actions">
+                            <button type="button" class="btn-control hidden" id="openSchematicBtn">Open Schematic</button>
+                        </div>
+                    </div>
+
+                    <div class="metrics-row">
+                        <div class="metric">
+                            <span class="metric-label">Total damage</span>
+                            <span class="metric-value" id="metricDmg">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">DPS</span>
+                            <span class="metric-value" id="metricDps">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Hits</span>
+                            <span class="metric-value" id="metricHits">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Sim span</span>
+                            <span class="metric-value" id="metricSpan">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Elapsed</span>
+                            <span class="metric-value" id="metricElapsed">-</span>
+                        </div>
+                    </div>
+
+                    <div class="share-bars" id="shareBars"></div>
+
+                    <div id="hubResultRow" class="hub-result-row hidden">
+                        <div class="hub-result-meta">
+                            <span class="tag tag-unlisted hidden" id="hubVisTag">Hidden on Hub</span>
+                            <span class="tag tag-ok hidden" id="hubPubTag">Public on Hub</span>
+                            <input type="text" id="hubResultUrl" class="mono-url" readonly>
+                        </div>
+                        <div class="hub-result-actions">
+                            <button type="button" class="btn-control" id="openHubLogBtn">Open on MogHub</button>
+                            <button type="button" class="btn-control" id="copyHubUrlBtn">Copy Link</button>
+                            <button type="button" class="btn-control" id="toggleHubVisBtn">Make Public</button>
+                        </div>
+                    </div>
+                    <div id="hubUploadError" class="inline-error hidden"></div>
+
+                    <details class="diag-details" id="diagDetails">
+                        <summary id="diagSummary">Diagnostics</summary>
+                        <pre class="diag-log" id="diagLog"></pre>
+                    </details>
+                </div>
+            </section>
+
+            <section id="view-schematic" class="view" role="tabpanel">
+                <div class="section-head">
+                    <h1>Schematic Replay</h1>
+                    <div class="head-actions">
+                        <select id="replaySelect" class="control-select" aria-label="Select replay"></select>
+                        <span class="status-text" id="schematicStatus">No replay loaded</span>
+                    </div>
+                </div>
+
+                <div class="schematic-layout">
+                    <div class="schematic-stage">
+                        <canvas id="schematicCanvas"></canvas>
+                        <div class="transport">
+                            <button type="button" class="btn-control" id="schPlayBtn">Play</button>
+                            <button type="button" class="btn-control" id="schPrevBtn" aria-label="Previous frame">&lt;</button>
+                            <button type="button" class="btn-control" id="schNextBtn" aria-label="Next frame">&gt;</button>
+                            <input type="range" id="schScrubber" min="0" max="0" value="0">
+                            <span class="sch-time" id="schTime">00:00.0</span>
+                            <select id="schSpeed" class="control-select" aria-label="Playback speed">
+                                <option value="0.25">0.25x</option>
+                                <option value="0.5">0.5x</option>
+                                <option value="1" selected>1x</option>
+                                <option value="2">2x</option>
+                                <option value="4">4x</option>
+                            </select>
+                        </div>
+                        <div class="layer-toggles">
+                            <label class="check-item"><input type="checkbox" id="layerAoes" checked><span>AoEs</span></label>
+                            <label class="check-item"><input type="checkbox" id="layerWeapons" checked><span>Projectiles</span></label>
+                            <label class="check-item"><input type="checkbox" id="layerSwings" checked><span>HitBox swings</span></label>
+                            <label class="check-item"><input type="checkbox" id="layerDmg" checked><span>Damage</span></label>
+                            <label class="check-item"><input type="checkbox" id="layerTargets" checked><span>Target lines</span></label>
+                            <label class="check-item"><input type="checkbox" id="layerLabels" checked><span>Labels</span></label>
+                        </div>
+                    </div>
+
+                    <aside class="schematic-readout" id="schematicReadout">
+                        <div class="readout-empty">Run with schematic recording enabled or pick a replay above.</div>
+                    </aside>
+                </div>
+            </section>
+
+            <section id="view-history" class="view" role="tabpanel">
+                <div class="section-head">
+                    <h1>Saved Runs</h1>
+                    <button type="button" class="btn-subtle" id="refreshRunsBtn">Refresh</button>
+                </div>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Size</th>
+                            <th>Saved</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+</body>
+</html>

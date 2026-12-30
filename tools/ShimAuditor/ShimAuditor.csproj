@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ShimAuditor</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Host\StellaSoraHeadless.Host.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="allowlist.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

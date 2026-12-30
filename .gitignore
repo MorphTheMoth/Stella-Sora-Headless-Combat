@@ -1,0 +1,11 @@
+bin/
+obj/
+*.sslog.gz
+ss_jsonlog.txt
+*.user
+.vs/
+tests/StellaSoraHeadless.Tests/
+outputs/
+example_runs/
+tools/__pycache__/
+config.json

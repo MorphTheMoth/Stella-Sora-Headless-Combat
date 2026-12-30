@@ -1,0 +1,741 @@
+{
+  "bfsExcludedHotfixTypes": [
+    "Dorm",
+    "TowerDefense",
+    "Vampire",
+    "Survivor",
+    "BrickBreaker",
+    "PenguinCard",
+    "GoldenSpy",
+    "Mining",
+    "Story",
+    "Live2D",
+    "Spine",
+    "HUD",
+    "MiniMap",
+    "Indicator",
+    "Feedback",
+    "Cutscene",
+    "Movie",
+    "DebugHelper",
+    "Camera",
+    "UI",
+    "Panel",
+    "Window",
+    "Nova.Hotfix.",
+    "XLua.CSObjectWrap."
+  ],
+  "memberRules": [
+    {
+      "category": "Audio",
+      "reason": "Wwise audio assembly is presentation-only and disabled headlessly.",
+      "assembly": "AK.Wwise.",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Audio",
+      "reason": "Wwise audio manager is a no-op headlessly.",
+      "assembly": "Game",
+      "typePrefix": "WwiseAudioManager",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Audio",
+      "reason": "Animator audio bridge is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "AkAnimatorAudio",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Audio",
+      "reason": "Sound bank loading/unloading is unused headlessly.",
+      "assembly": "Game",
+      "typePrefix": "SoundBankManager",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Audio",
+      "reason": "Adventure Wwise runtime bridge is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "AdventureWwiseRuntime",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Audio",
+      "reason": "Wwise sound bank scriptable lookup is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "AllWwiseScriptableObject",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Lua",
+      "reason": "LuaManager fires one-way HUD/UI notifications; host taps OnEventFired.",
+      "assembly": "Game",
+      "typePrefix": "LuaManager",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Lua",
+      "reason": "XLua table reads are non-combat/GM/Lua bridge only.",
+      "assembly": "Game",
+      "typePrefix": "XLua.LuaTable",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Lua",
+      "reason": "Auto-generated XLua CSObjectWrap bindings are unused without xlua.dll.",
+      "assembly": "Game",
+      "typePrefix": "XLua.LuaDLL.",
+      "memberPrefix": "",
+      "callerPrefix": "XLua.CSObjectWrap.",
+      "allowInternalCall": true
+    },
+    {
+      "category": "Recorder",
+      "reason": "Upload-only battle recorder DTOs; SimulationRunner sets uploadDamageData = false.",
+      "assembly": "Game",
+      "typePrefix": "Nova.Client.Recorder",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Graphics/post-processing library unused headlessly.",
+      "assembly": "GameGraphics",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Camera rig library unused headlessly.",
+      "assembly": "Cinemachine",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Debug/gizmo drawing library unused headlessly.",
+      "assembly": "ALINE",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Cloth simulation library is presentation-only.",
+      "assembly": "MagicaCloth",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Particle systems are presentation-only.",
+      "assembly": "UnityEngine.ParticleSystemModule",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "SRP/URP render pipeline library unused headlessly.",
+      "assembly": "Unity.RenderPipelines.",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Rendering/fade helper is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "GameRenderUtils",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Visual control/material/tint/stencil component is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "InGameActorVisualControlComponent",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Renderer material stack component is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "RendererMaterialStackComponent",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Renderer material stack is presentation-only.",
+      "assembly": "GameFramework",
+      "typePrefix": "RendererMaterialStack",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Camera stack manager is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "GameCameraStackManager",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "After-image effect group is presentation-only.",
+      "assembly": "GameFramework",
+      "typePrefix": "AfterImageEffectComponent",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Editor console debug logger is unused headlessly.",
+      "assembly": "Game",
+      "typePrefix": "ConsoleProDebug",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Overhead buff mark icons are disabled in headless mode.",
+      "assembly": "Game",
+      "typePrefix": "AnimationSlotConfigComponent",
+      "memberPrefix": "GetMarkSlotRoot",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "Attack gizmos are intentionally disabled in headless mode.",
+      "assembly": "Game",
+      "typePrefix": "UIGameSystemSetup",
+      "memberPrefix": "get_EnableAttackGizmos",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "Mouse input direction is intentionally disabled in headless Auto Mode.",
+      "assembly": "Game",
+      "typePrefix": "UIGameSystemSetup",
+      "memberPrefix": "get_EnableMouseInputDir",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "Localization JSON tables are unused in headless combat.",
+      "assembly": "Game",
+      "typePrefix": "GameDataController",
+      "memberPrefix": "LoadLanguageJsonTable",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "DOTween tweens are visual-only (camera shakes, UI fades, StarTower drop jump arcs).",
+      "assembly": "DOTween",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "2D Unity physics is unused in headless combat (only null-guarded rigid2D.isKinematic check).",
+      "assembly": "UnityEngine.Physics2DModule",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Model LOD selection is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "CustomModelLODGroup",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Model material variant lookup is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "CustomModelMaterialVariantComponent",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Lens flare handler is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "ProFlareControlHandler",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Main directional light handle is presentation-only.",
+      "assembly": "Game",
+      "typePrefix": "GameMainLight",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "FX-only SimpleAnimation component.",
+      "assembly": "SimpleAnimationComponent",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Camera extension sync helper is presentation-only.",
+      "assembly": "GameFramework",
+      "typePrefix": "CameraExtensions",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity rendering/debug/gizmo API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Renderer",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity material API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Material",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity mesh renderer API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.MeshRenderer",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity skinned mesh renderer API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.SkinnedMeshRenderer",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity camera API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Camera",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity gizmo drawing is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Gizmos",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity Debug logging is routed/optional.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Debug",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity shader API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Shader",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity texture API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Texture",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity sprite API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Sprite",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity light API is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Light",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity color helpers are presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Color",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity LineRenderer is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.LineRenderer",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity TrailRenderer is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.TrailRenderer",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity RenderSettings are presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.RenderSettings",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity Gradient evaluation is presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Gradient",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Unity ParticleSystem helpers are presentation-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.Particle",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Astar gizmo drawing helper is presentation-only.",
+      "assembly": "AstarPathfindingProject",
+      "typePrefix": "Pathfinding.Util.Draw",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Debug gizmo conversions using Unity.Mathematics vector types.",
+      "assembly": "Unity.Mathematics",
+      "typePrefix": "Unity.Mathematics.float2",
+      "memberPrefix": "",
+      "callerPrefix": "AdventureModuleDebugHelper",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Debug gizmo conversions using Unity.Mathematics vector types.",
+      "assembly": "Unity.Mathematics",
+      "typePrefix": "Unity.Mathematics.float3",
+      "memberPrefix": "",
+      "callerPrefix": "AdventureModuleDebugHelper",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Debug gizmo conversions using Unity.Mathematics quaternion types.",
+      "assembly": "Unity.Mathematics",
+      "typePrefix": "Unity.Mathematics.quaternion",
+      "memberPrefix": "",
+      "callerPrefix": "AdventureModuleDebugHelper",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "Unity UI assembly is presentation-only.",
+      "assembly": "UnityEngine.UI",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "Unity UIModule assembly is presentation-only.",
+      "assembly": "UnityEngine.UIModule",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "TextMeshPro is presentation-only.",
+      "assembly": "Unity.TextMeshPro",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "UIEffectSnapshot is presentation-only.",
+      "assembly": "Coffee.UIEffectSnapshot",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "UIEffect is presentation-only.",
+      "assembly": "UIEffect",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "Unity RectTransform is UI-only.",
+      "assembly": "UnityEngine.CoreModule",
+      "typePrefix": "UnityEngine.RectTransform",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "UIPrimitiveBase is UI-only.",
+      "assembly": "UnityUIExtensions",
+      "typePrefix": "UnityEngine.UI.Extensions.UIPrimitiveBase",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "DOTween UI fading/coloring extensions are UI-only.",
+      "assembly": "DOTween.Modules",
+      "typePrefix": "DG.Tweening.DOTweenModuleUI",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "DOTween calls inside target/highlight/joystick UI blobs are visual-only.",
+      "assembly": "DOTween",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "AdventureTargetBlob",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "DOTween calls inside highlight UI blob are visual-only.",
+      "assembly": "DOTween",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "AdventureHighlightBlob",
+      "allowInternalCall": false
+    },
+    {
+      "category": "UI",
+      "reason": "DOTween calls inside joystick UI blob are visual-only.",
+      "assembly": "DOTween",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "AdventureJoyStickBlob",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "DOTween camera shake is visual-only.",
+      "assembly": "DOTween",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "AdventurePlayerController.CameraShake",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "DOTween closeup camera tween is visual-only (method body replaced by HeadlessCompatibilityWeaver).",
+      "assembly": "DOTween",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "AdventurePlayerController.DisableCloseupCamera",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "DOTween closeup camera tween is visual-only (method body replaced by HeadlessCompatibilityWeaver).",
+      "assembly": "DOTween",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "AdventurePlayerController.EnableCloseupCamera",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Actor visual nRootShake tween is presentation-only.",
+      "assembly": "DOTween",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "AdventureActor.nRootShake",
+      "allowInternalCall": false
+    },
+    {
+      "category": "Visual",
+      "reason": "Actor root shake visual helper.",
+      "assembly": "Game",
+      "typePrefix": "HybirdAnimatorController",
+      "memberPrefix": "RootShake",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "Excel/NPOI tools are editor/non-combat only.",
+      "assembly": "NPOI.",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "ExcelDataReader is editor/non-combat only.",
+      "assembly": "ExcelDataReader",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "Live2D is UI/story presentation only.",
+      "assembly": "Live2D.Cubism",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "Spine is UI/story presentation only.",
+      "assembly": "spine-",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "InputSystem is unused in headless Auto Mode.",
+      "assembly": "Unity.InputSystem",
+      "typePrefix": "",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "Manual cross-platform input is unused in headless Auto Mode.",
+      "assembly": "Game",
+      "typePrefix": "CrossPlatformInputManager",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    },
+    {
+      "category": "NonCombatMode",
+      "reason": "ClientManager UI/input-block/GM flags are unused headlessly.",
+      "assembly": "Game",
+      "typePrefix": "ClientManager",
+      "memberPrefix": "",
+      "callerPrefix": "",
+      "allowInternalCall": false
+    }
+  ]
+}

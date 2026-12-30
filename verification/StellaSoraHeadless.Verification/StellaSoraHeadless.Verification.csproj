@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Host/StellaSoraHeadless.Host.csproj" />
+    <ProjectReference Include="../../src/Cli/StellaSoraHeadless.Cli.csproj" ReferenceOutputAssembly="false" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <Target Name="CompleteShims" AfterTargets="Build">
+    <MSBuild Projects="../../tools/ShimCompleter/ShimCompleter.csproj" Properties="Configuration=$(Configuration)" Targets="Build" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../../tools/ShimCompleter/bin/$(Configuration)/$(TargetFramework)/ShimCompleter.dll&quot; --dir &quot;$(TargetDir).&quot; --dummy &quot;$(DummyDllDir)&quot;" />
+  </Target>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>StellaSoraHeadless.Cli</AssemblyName>
+    <ShimCompleterProj>$(MSBuildThisFileDirectory)..\..\tools\ShimCompleter\ShimCompleter.csproj</ShimCompleterProj>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Host\StellaSoraHeadless.Host.csproj" />
+  </ItemGroup>
+  <Target Name="CompleteShims" AfterTargets="Build">
+    <MSBuild Projects="$(ShimCompleterProj)" Properties="Configuration=$(Configuration)" Targets="Build" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../../tools/ShimCompleter/bin/$(Configuration)/$(TargetFramework)/ShimCompleter.dll&quot; --dir &quot;$(TargetDir).&quot; --dummy &quot;$(DummyDllDir)&quot;" />
+  </Target>
+</Project>
