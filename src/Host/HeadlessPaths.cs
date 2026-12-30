@@ -89,7 +89,7 @@ public sealed class HeadlessPaths
         return null;
     }
 
-    private static string FindRepoRoot()
+    internal static string FindRepoRoot()
     {
         foreach (string root in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
         {

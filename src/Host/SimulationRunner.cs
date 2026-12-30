@@ -148,10 +148,15 @@ public static class SimulationRunner
         }
         var ctx = existingContext ?? HotfixLoadContext.Load(
             paths,
-            enableWeaving ? WeaveCombatHooks : null);
+            enableWeaving ? WeaveCombatHooks : null,
+            enableWeaving ? "combat-logger" : "compat-only");
 
         var asm = ctx.HotfixAssembly;
         result.Diagnostics.Add($"Runtime loading: {phaseTimer.Elapsed.TotalMilliseconds:F0} ms.");
+        if (existingContext == null && ctx.CachePath != null)
+            result.Diagnostics.Add(ctx.LoadedFromCache
+                ? $"Hotfix cache hit: {ctx.CachePath}."
+                : $"Hotfix cache miss; updated {ctx.CachePath}.");
         if (weavingTime.HasValue)
             result.Diagnostics.Add($"Combat instrumentation: {weavingTime.Value.TotalMilliseconds:F0} ms.");
         phaseTimer.Restart();
