@@ -95,6 +95,35 @@ namespace Pathfinding
             public static int CalcAccelCalls;
             public static TSVector2 LastCalcAccel;
 
+            public static TSVector2 ClampVelocity(
+                TSVector2 velocity,
+                FP maxSpeed,
+                FP slowdownFactor,
+                bool slowWhenNotFacingTarget,
+                TSVector2 forward)
+            {
+                FP currentMaxSpeed = maxSpeed * slowdownFactor;
+                if (slowWhenNotFacingTarget && (forward.x != FP.Zero || forward.y != FP.Zero))
+                {
+                    TSVector2 dir = VectorMath.Normalize(velocity, out FP currentSpeed);
+                    FP dot = TSVector2.Dot(dir, forward);
+                    FP directionSpeedFactor = TSMath.Clamp(dot + (FP)0.707f, (FP)0.2f, FP.One);
+                    FP targetSpeed = TSMath.Min(currentSpeed, currentMaxSpeed * directionSpeedFactor);
+                    FP angle = TSMath.Acos(TSMath.Clamp(dot, -FP.One, FP.One));
+                    FP maxAngle = ((FP)20f + (FP)180f * (FP.One - slowdownFactor * slowdownFactor)) * TSMath.Deg2Rad;
+                    angle = TSMath.Min(angle, maxAngle);
+                    FP sin = TSMath.Sin(angle);
+                    FP cos = TSMath.Cos(angle);
+                    FP cross = dir.x * forward.y - dir.y * forward.x;
+                    sin *= TSMath.Sign(cross);
+                    var rotated = new TSVector2(
+                        forward.x * cos + forward.y * sin,
+                        forward.y * cos - forward.x * sin);
+                    return rotated * targetSpeed;
+                }
+                return TSVector2.ClampMagnitude(velocity, currentMaxSpeed);
+            }
+
             public static TSVector2 CalculateAccelerationToReachPoint(
                 TSVector2 deltaPosition,
                 TSVector2 targetVelocity,
@@ -522,6 +551,8 @@ namespace Pathfinding
         public FP acceleration = (FP)20.0f;
         public FP rotationSpeed = (FP)360.0f;
         public FP endReachedDistance = (FP)0.2f;
+        public FP slowdownTime = (FP)0.5f;
+        public bool slowWhenNotFacingTarget = true;
         public Func<RichSpecial, IEnumerator> onTraverseOffMeshLink;
         protected readonly RichPath richPath = new();
         protected bool delayUpdatePath;
@@ -623,13 +654,25 @@ namespace Pathfinding
                 toTarget, desiredVel, velocity2D, acceleration, rotationSpeed, maxSpeed,
                 plane.ToPlane(simulatedRotation * TSVector.forward));
             velocity2D += accel * deltaTime;
-            FinalMovement(simulatedPosition, deltaTime, dist, FP.One, out nextPosition, out nextRotation);
+            FP distanceToEndOfPath = distanceToSteeringTarget + TSVector.Distance(steeringTarget, fn.ExactEnd);
+            FP slowdownDist = maxSpeed * slowdownTime;
+            FP slowdownFactor = distanceToEndOfPath < slowdownDist && slowdownDist > FP.Zero
+                ? TSMath.Sqrt(distanceToEndOfPath / slowdownDist)
+                : FP.One;
+            FinalMovement(simulatedPosition, deltaTime, distanceToEndOfPath, slowdownFactor, out nextPosition, out nextRotation);
         }
 
         protected void FinalMovement(TSVector position3D, FP deltaTime, FP distanceToEndOfPath, FP slowdownFactor, out TSVector nextPosition, out TSQuaternion nextRotation)
         {
             FinalMovementCalls++;
             var plane = movementPlane ?? Util.SimpleMovementPlane.XZ;
+            TSVector2 forward = plane.ToPlane(simulatedRotation * TSVector.forward);
+            velocity2D = Util.MovementUtilities.ClampVelocity(
+                velocity2D,
+                maxSpeed,
+                slowdownFactor,
+                slowWhenNotFacingTarget && enableRotation,
+                forward);
             TSVector delta = plane.ToWorld(velocity2D * deltaTime, FP.Zero);
             nextPosition = position3D + delta;
             LastFinalNextPos = nextPosition;

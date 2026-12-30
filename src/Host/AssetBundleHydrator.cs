@@ -1440,6 +1440,7 @@ public sealed class AssetBundleHydrator : IDisposable
         if (!clips.IsDummy)
         {
             var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            var allClips = new List<AnimationClip>();
             foreach (var c in clips.Children)
             {
                 var origPtr = c["m_OriginalClip"];
@@ -1448,8 +1449,12 @@ public sealed class AssetBundleHydrator : IDisposable
                 var ovr = HydrateByPPtr(afi, ovrPtr["m_FileID"].AsInt, ovrPtr["m_PathID"].AsLong) as AnimationClip;
                 if (orig != null && ovr != null)
                     pairs.Add(new KeyValuePair<AnimationClip, AnimationClip>(orig, ovr));
+                if (ovr != null)
+                    allClips.Add(ovr);
             }
             aoc.ApplyOverrides(pairs);
+            if (allClips.Count > 0)
+                aoc.animationClips = allClips.ToArray();
         }
         return aoc;
     }

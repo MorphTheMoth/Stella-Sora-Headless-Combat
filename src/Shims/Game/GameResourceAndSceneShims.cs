@@ -192,6 +192,7 @@ public class HybirdAnimatorController : MonoBehaviour
     private readonly Dictionary<int, float> _secondaryFloatParameters = new();
     private readonly Dictionary<int, bool> _secondaryBoolParameters = new();
     private readonly List<AnimationClip> _registeredClips = new();
+    private bool _baseAnimatorClipsLoaded;
 
     public float playbackTimeScale { get; set; } = 1f;
     public Transform rootBoneNode { get; set; }
@@ -369,9 +370,27 @@ public class HybirdAnimatorController : MonoBehaviour
             onComplete?.Invoke();
             return;
         }
+        EnsureBaseAnimatorClipsLoaded();
         float len = 0.5f;
-        if (overriddenClips.TryGetValue(animName, out var clip) && clip != null && clip.length > 0f)
-            len = clip.length;
+        AnimationClip clip = null;
+        if (overriddenClips.TryGetValue(animName, out var found) && found != null && found.length > 0f)
+        {
+            clip = found;
+            len = found.length;
+        }
+        else
+        {
+            for (int i = 0; i < _registeredClips.Count; i++)
+            {
+                var rc = _registeredClips[i];
+                if (rc != null && rc.length > 0f && string.Equals(rc.name, animName, StringComparison.OrdinalIgnoreCase))
+                {
+                    clip = rc;
+                    len = rc.length;
+                    break;
+                }
+            }
+        }
         baseOverrideWithMaskPlayable.playingAnimationClip = clip ?? new AnimationClip { name = animName, length = len };
         baseOverrideWithMaskPlayable.totalPlayingTime = 0f;
         baseOverrideWithMaskPlayable.speed = speed > 0f ? speed : 1f;
@@ -444,7 +463,109 @@ public class HybirdAnimatorController : MonoBehaviour
     public void SetLeaveTrigger()
     {
         _defaultAnimatorControllerPlayable = new UnityEngine.Animations.AnimatorControllerPlayable(LeaveStateHash);
-        _leaveRemaining = overriddenClips.TryGetValue("Leave", out var clip) && clip != null && clip.length > 0 ? clip.length : 0.5f;
+        _leaveRemaining = ResolveLeaveClipLength();
+    }
+
+    private void EnsureBaseAnimatorClipsLoaded()
+    {
+        if (_baseAnimatorClipsLoaded) return;
+        _baseAnimatorClipsLoaded = true;
+        var anim = gameObject?.GetComponent<Animator>();
+        if (anim?.runtimeAnimatorController == null) return;
+        var rac = anim.runtimeAnimatorController;
+        if (rac is AnimatorOverrideController aoc)
+        {
+            var list = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            aoc.GetOverrides(list);
+            foreach (var kv in list)
+            {
+                if (kv.Value != null)
+                {
+                    if (kv.Key != null && !string.IsNullOrEmpty(kv.Key.name))
+                        overriddenClips.TryAdd(kv.Key.name, kv.Value);
+                    if (!string.IsNullOrEmpty(kv.Value.name))
+                        overriddenClips.TryAdd(kv.Value.name, kv.Value);
+                }
+            }
+        }
+        var extraClips = rac.animationClips;
+        if (extraClips != null)
+        {
+            for (int i = 0; i < extraClips.Length; i++)
+            {
+                var clip = extraClips[i];
+                if (clip != null && !string.IsNullOrEmpty(clip.name))
+                    overriddenClips.TryAdd(clip.name, clip);
+            }
+        }
+    }
+
+    private float ResolveLeaveClipLength()
+    {
+        var clip = FindLeaveClip(overriddenClips.Values);
+        if (clip != null) return clip.length;
+
+        // Normal characters never call SwitchActorAnimationGroup, so HybirdAnimatorController
+        // only has comboGroup clips while Out_Anim/<char>_Out01 lives on the sibling Animator's
+        // runtimeAnimatorController (played natively in Unity when LeaveHash is triggered).
+        EnsureBaseAnimatorClipsLoaded();
+        var anim = gameObject?.GetComponent<Animator>();
+        if (anim?.runtimeAnimatorController is AnimatorOverrideController aoc)
+        {
+            var list = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            aoc.GetOverrides(list);
+            clip = FindLeaveClipFromOverrides(list);
+            if (clip != null) return clip.length;
+        }
+        clip = FindLeaveClip(overriddenClips.Values);
+        if (clip != null) return clip.length;
+
+        clip = FindLeaveClip(_registeredClips);
+        if (clip != null) return clip.length;
+
+        return 0.5f;
+    }
+
+    private static AnimationClip FindLeaveClipFromOverrides(List<KeyValuePair<AnimationClip, AnimationClip>> overrides)
+    {
+        for (int i = 0; i < overrides.Count; i++)
+        {
+            var kv = overrides[i];
+            var ovr = kv.Value;
+            if (ovr == null || ovr.length <= 0f) continue;
+            if (kv.Key != null && string.Equals(kv.Key.name, "Out_Anim", StringComparison.OrdinalIgnoreCase))
+                return ovr;
+            if (kv.Key != null && string.Equals(kv.Key.name, "Leave", StringComparison.OrdinalIgnoreCase))
+                return ovr;
+        }
+        var ovrClips = new List<AnimationClip>(overrides.Count);
+        for (int i = 0; i < overrides.Count; i++)
+            if (overrides[i].Value != null) ovrClips.Add(overrides[i].Value);
+        return FindLeaveClip(ovrClips);
+    }
+
+    private static AnimationClip FindLeaveClip(IEnumerable<AnimationClip> clips)
+    {
+        if (clips == null) return null;
+        AnimationClip outFallback = null;
+        foreach (var clip in clips)
+        {
+            if (clip == null || clip.length <= 0f) continue;
+            var name = clip.name;
+            if (string.IsNullOrEmpty(name) || name.Contains("Summon", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (name.Equals("Out_Anim", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("Leave", StringComparison.OrdinalIgnoreCase))
+                return clip;
+            if (name.EndsWith("_Out01", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("Out01", StringComparison.OrdinalIgnoreCase))
+                return clip;
+            if (outFallback == null &&
+                (name.EndsWith("_Out", StringComparison.OrdinalIgnoreCase) ||
+                 name.Equals("Out", StringComparison.OrdinalIgnoreCase)))
+                outFallback = clip;
+        }
+        return outFallback;
     }
 
     public void SetTrigger(int id)
@@ -492,18 +613,27 @@ public class HybirdAnimatorController : MonoBehaviour
                     overriddenClips[kv.Value.name] = kv.Value;
             }
         }
+        var extraClips = aoc.animationClips;
+        if (extraClips != null)
+        {
+            for (int i = 0; i < extraClips.Length; i++)
+            {
+                var clip = extraClips[i];
+                if (clip != null && !string.IsNullOrEmpty(clip.name))
+                    overriddenClips[clip.name] = clip;
+            }
+        }
     }
 
     public void Step(float dt)
     {
+        float scaledDt = dt * playbackTimeScale;
         if (_leaveRemaining > 0f)
         {
-            _leaveRemaining -= dt;
+            _leaveRemaining -= scaledDt;
             if (_leaveRemaining <= 0f)
                 _defaultAnimatorControllerPlayable = new UnityEngine.Animations.AnimatorControllerPlayable(0);
         }
-
-        float scaledDt = dt * playbackTimeScale;
         foreach (var (type, mixer) in AllMixers())
         {
             if (!mixer.isPlaying || mixer.isPaused) continue;
