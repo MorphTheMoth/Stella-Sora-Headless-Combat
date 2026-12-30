@@ -32,6 +32,7 @@ public sealed class AssetBundleHydrator : IDisposable
     }
 
     private readonly HeadlessPaths _paths;
+    private readonly BundleManifestResolver _bundleResolver;
     private readonly Assembly _hotfixAssembly;
     private readonly AssetsManager _am = new();
     private readonly List<RouteRule> _routes = new();
@@ -257,6 +258,7 @@ public sealed class AssetBundleHydrator : IDisposable
     public AssetBundleHydrator(HeadlessPaths paths, Assembly hotfixAssembly = null)
     {
         _paths = paths ?? throw new ArgumentNullException(nameof(paths));
+        _bundleResolver = new BundleManifestResolver(_paths);
         _hotfixAssembly = hotfixAssembly;
         LoadRoutingRules();
     }
@@ -289,22 +291,15 @@ public sealed class AssetBundleHydrator : IDisposable
         if (_bundlePathCache.TryGetValue(key, out var cached))
             return cached;
 
-        string p1 = Path.Combine(_paths.PatchedBundlesDir, key);
-        if (File.Exists(p1))
-            return _bundlePathCache[key] = p1;
-
-        string p2 = Path.Combine(_paths.InstallResourceDir, key);
-        if (File.Exists(p2))
-            return _bundlePathCache[key] = p2;
+        string resolved = _bundleResolver.Resolve(key);
+        if (resolved != null)
+            return _bundlePathCache[key] = resolved;
 
         // Fallback: check exact without .unity3d
         string bare = Path.GetFileNameWithoutExtension(key);
-        p1 = Path.Combine(_paths.PatchedBundlesDir, bare);
-        if (File.Exists(p1))
-            return _bundlePathCache[key] = p1;
-        p2 = Path.Combine(_paths.InstallResourceDir, bare);
-        if (File.Exists(p2))
-            return _bundlePathCache[key] = p2;
+        resolved = _bundleResolver.Resolve(bare);
+        if (resolved != null)
+            return _bundlePathCache[key] = resolved;
 
         return null;
     }
@@ -926,8 +921,8 @@ public sealed class AssetBundleHydrator : IDisposable
             if (_globalCabToBundlePath != null && string.Equals(_globalCabIndexKey, key, StringComparison.OrdinalIgnoreCase))
                 return _globalCabToBundlePath;
 
-            var bundleFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            void AddDir(string dir)
+            var candidateNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            void CollectDir(string dir)
             {
                 if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
                 foreach (var f in Directory.EnumerateFiles(dir, "*.unity3d"))
@@ -937,11 +932,20 @@ public sealed class AssetBundleHydrator : IDisposable
                     if (lower == "audio.unity3d") continue;
                     if (LazyCabExcludedPrefixes.Any(p => lower.StartsWith(p, StringComparison.Ordinal))) continue;
                     if (LazyCabExcludedSuffixes.Any(s => lower.EndsWith(s, StringComparison.Ordinal))) continue;
-                    bundleFiles[name] = f;
+                    candidateNames.Add(name);
                 }
             }
-            AddDir(_paths.InstallResourceDir);
-            AddDir(_paths.PatchedBundlesDir);
+            CollectDir(_paths.InstallResourceDir);
+            CollectDir(_paths.PatchedBundlesDir);
+            CollectDir(_bundleResolver.PatchBundlesDir);
+
+            var bundleFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in candidateNames)
+            {
+                string resolved = ResolveBundleFilePath(name);
+                if (resolved != null)
+                    bundleFiles[name] = resolved;
+            }
 
             var index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var am = new AssetsManager();

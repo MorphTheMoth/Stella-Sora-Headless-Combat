@@ -28,7 +28,11 @@ All raw tables live in a single `27 MB` archive: `<GAME_DIR>/Persistent_Store/Ta
 ## 2. Unity Asset Bundle Hydration (`.unity3d` → Live Objects)
 
 ### 2.1 Bundle Resolution & Routing
-- **Search order:** `Persistent_Store/AssetBundles/` (`2,132` bundles, patch overlay) first, then `StellaSora_Data/StreamingAssets/InstallResource/` (`8,216` `.unity3d` bundles).
+- **Search order (`BundleManifestResolver`):** Mirrors `GameFramework.dll::DownloadStore.LoadAssetBundleFromFile` using `Persistent_Store/*.mani` (`ss_win.mani`), `<GAME_DIR>/file_versions.dat`, and `StellaSora_Data/StreamingAssets/InstallResource/install_resource_manifest.mani`:
+  1. `Patch_Store/AssetBundles/` (if present in `Patch_Store/*.mani` and validated by `file_versions.dat`).
+  2. `Persistent_Store/AssetBundles/` (only if present on disk and validated against `ss_win.mani` via `file_versions.dat` + byte size, preventing stale pre-2.0 files from shadowing newer base bundles).
+  3. `StellaSora_Data/StreamingAssets/InstallResource/` (when `install_resource_manifest.mani` matches `ss_win.mani`).
+  Falls back to `Persistent_Store` → `InstallResource` when manifests are absent.
 - **Asset path → bundle name:** `Persistent_Store/AssetBundles/res_meta.unity3d` contains `GameResourceConfig` (`MonoBehaviour`) with **41 `assetRouteConfigs` rules** (e.g., `Assets/AssetBundles/Actor/Character/` → `char_*`, `sub=1`; `Assets/AssetBundles/Actor/Monster/` → `mons_*`, `sub=1`; `Assets/AssetBundles/Global/` → `global`, etc.).
 - **Asset path → object `PathID`:** each `.unity3d` bundle's `AssetBundle` object contains `m_Container`, mapping lowercased asset paths (e.g., `assets/assetbundles/levels/roguelike/roguelike_2/roguelike_2_miniboss_005/roguelike_miniboss_dawugui_test.prefab`) directly to `m_PathID`.
 
